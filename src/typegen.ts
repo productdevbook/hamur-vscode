@@ -38,7 +38,10 @@ export class Typegen implements vscode.Disposable {
     try {
       await new Promise<void>((resolve) => {
         this.output.appendLine("$ hamur typegen");
-        const child = spawn(binary, ["typegen"], { cwd: this.root });
+        const child =
+          process.platform === "win32"
+            ? spawn(`"${binary}" typegen`, { cwd: this.root, shell: true })
+            : spawn(binary, ["typegen"], { cwd: this.root });
         child.stdout.on("data", (chunk: Buffer) => this.output.append(chunk.toString()));
         child.stderr.on("data", (chunk: Buffer) => this.output.append(chunk.toString()));
         child.on("error", (error) => {

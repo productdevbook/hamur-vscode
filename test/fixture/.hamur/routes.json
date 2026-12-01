@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "name": "index",
+      "path": "/",
+      "file": "app/screens/home.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "slug",
+      "path": "/**:slug",
+      "file": "app/pages/[...slug].tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "account",
+      "path": "/account",
+      "file": "app/pages/account.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "admin",
+      "path": "/admin",
+      "file": "app/pages/admin.tsx",
+      "layout": "wide",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap",
+        "auth"
+      ]
+    },
+    {
+      "name": "bare",
+      "path": "/bare",
+      "file": "app/pages/bare.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "boom",
+      "path": "/boom",
+      "file": "app/pages/boom.tsx",
+      "loader": "app/pages/boom.load.ts",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "broken",
+      "path": "/broken",
+      "file": "app/pages/broken.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "embed",
+      "path": "/embed",
+      "file": "app/pages/embed.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "ghost",
+      "path": "/ghost",
+      "file": "app/pages/ghost.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "inline",
+      "path": "/inline",
+      "file": "app/pages/inline.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "login",
+      "path": "/login",
+      "file": "app/pages/login.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "loop",
+      "path": "/loop",
+      "file": "app/pages/loop.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "nested",
+      "path": "/nested",
+      "file": "app/pages/nested.tsx",
+      "loader": "app/pages/nested.load.ts",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "nested-child",
+      "path": "/nested/child",
+      "file": "app/pages/nested/child.tsx",
+      "loader": "app/pages/nested/child.load.ts",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "nodocument",
+      "path": "/nodocument",
+      "file": "app/pages/nodocument.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "panel",
+      "path": "/panel",
+      "file": "app/admin-pages/panel.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "secret",
+      "path": "/secret",
+      "file": "app/pages/secret.tsx",
+      "loader": "app/pages/secret.load.ts",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "shelf",
+      "path": "/shelf",
+      "file": "app/pages/shelf.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    },
+    {
+      "name": "shelf-index",
+      "path": "/shelf",
+      "file": "app/pages/shelf/index.tsx",
+      "layout": "default",
+      "middleware": [
+        "analytics",
+        "legacy",
+        "trap"
+      ]
+    }
+  ],
+  "server": [
+    {
+      "path": "/api/export.csv",
+      "method": "GET",
+      "file": "server/api/export.csv.get.ts"
+    }
+  ]
+}

@@ -72,7 +72,7 @@ export interface TreeNode {
 interface Segment {
   label: string;
   path: string;
-  page?: PageRoute;
+  pages: PageRoute[];
   children: Map<string, Segment>;
 }
 
@@ -89,23 +89,26 @@ function details(page: PageRoute): TreeNode[] {
   return nodes;
 }
 
+function pageNode(segment: Segment, page: PageRoute, children: TreeNode[]): TreeNode {
+  return { id: `page:${page.name}`, kind: "page", label: segment.label, description: page.name, file: page.file, children: [...details(page), ...children] };
+}
+
 function segmentNode(segment: Segment): TreeNode {
   const children = [...segment.children.values()].map(segmentNode).sort(byLabel);
-  if (segment.page) {
-    const page = segment.page;
-    return { id: `page:${page.name}`, kind: "page", label: segment.label, description: page.name, file: page.file, children: [...details(page), ...children] };
-  }
-  return { id: `segment:${segment.path}`, kind: "segment", label: segment.label, children };
+  const [only, ...more] = segment.pages;
+  if (only && more.length === 0) return pageNode(segment, only, children);
+  const pages = segment.pages.map((page) => pageNode(segment, page, []));
+  return { id: `segment:${segment.path}`, kind: "segment", label: segment.label, children: [...pages, ...children] };
 }
 
 export function buildTree(manifest: Manifest): TreeNode[] {
-  const root: Segment = { label: "", path: "", children: new Map() };
+  const root: Segment = { label: "", path: "", pages: [], children: new Map() };
   for (const page of manifest.pages) {
     const parts = page.path.split("/").filter(Boolean);
     let at = root;
     if (parts.length === 0) {
-      const index: Segment = at.children.get("") ?? { label: "/", path: "/", children: new Map() };
-      index.page = page;
+      const index: Segment = at.children.get("") ?? { label: "/", path: "/", pages: [], children: new Map() };
+      index.pages.push(page);
       at.children.set("", index);
       continue;
     }
@@ -113,12 +116,12 @@ export function buildTree(manifest: Manifest): TreeNode[] {
       const path = `${at.path}/${part}`;
       let next = at.children.get(part);
       if (!next) {
-        next = { label: part, path, children: new Map() };
+        next = { label: part, path, pages: [], children: new Map() };
         at.children.set(part, next);
       }
       at = next;
     }
-    at.page = page;
+    at.pages.push(page);
   }
   const pages = [...root.children.values()].map(segmentNode).sort(byLabel);
   const server: TreeNode[] = manifest.server

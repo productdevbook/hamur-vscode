@@ -59,6 +59,13 @@ describe("buildTree", () => {
     expect(a?.children[0]?.children[0]?.description).toBe("deep");
   });
 
+  test("two pages on one path both get a node", () => {
+    const shared = buildTree({ pages: [{ name: "shelf", path: "/shelf", file: "app/pages/shelf.tsx", middleware: [] }, { name: "shelf-index", path: "/shelf", file: "app/pages/shelf/index.tsx", middleware: [] }], server: [] });
+    const shelf = shared[0]?.children[0];
+    expect(shelf?.kind).toBe("segment");
+    expect(shelf?.children.map((node) => node.file)).toEqual(["app/pages/shelf.tsx", "app/pages/shelf/index.tsx"]);
+  });
+
   test("server routes are sorted by path", () => {
     expect(tree[1]?.children.map((node) => node.label)).toEqual(["/api/a", "/api/z"]);
   });

@@ -1,0 +1,65 @@
+{
+  "name": "hamur-vscode",
+  "displayName": "Hamur",
+  "description": "Route tree, Go to Load / Page, snippets, typegen and the dev MCP server for Hamur apps.",
+  "version": "0.1.0",
+  "publisher": "hamur",
+  "license": "MIT",
+  "private": false,
+  "repository": { "type": "git", "url": "https://github.com/productdevbook/hamur-vscode.git" },
+  "engines": { "vscode": "^1.101.0" },
+  "categories": ["Programming Languages", "Snippets", "Other"],
+  "main": "./dist/extension.js",
+  "extensionKind": ["workspace"],
+  "activationEvents": [
+    "workspaceContains:hamur.config.ts",
+    "workspaceContains:.hamur/routes.json"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The route tree and Go to Load / Page work. Typegen is off: it runs the hamur binary of the workspace, which loads the config as code."
+    }
+  },
+  "contributes": {
+    "views": {
+      "explorer": [
+        { "id": "hamur.routes", "name": "Hamur routes", "when": "hamur.active" }
+      ]
+    },
+    "commands": [
+      { "command": "hamur.goToLoadOrPage", "title": "Go to Load / Page", "category": "Hamur" },
+      { "command": "hamur.openNode", "title": "Open", "category": "Hamur" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "hamur.goToLoadOrPage", "when": "hamur.active" },
+        { "command": "hamur.openNode", "when": "false" }
+      ]
+    },
+    "snippets": [
+      { "language": "typescript", "path": "./snippets/snippets.json" },
+      { "language": "typescriptreact", "path": "./snippets/snippets.json" }
+    ],
+    "mcpServerDefinitionProviders": [
+      { "id": "hamur.devMcp", "label": "Hamur dev server" }
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src",
+    "build": "bun build src/extension.ts --target=node --format=cjs --external vscode --outfile dist/extension.js",
+    "build:test": "bun build test/electron/runTest.ts --target=node --format=cjs --outfile dist-test/runTest.js && bun build test/electron/suite.ts --target=node --format=cjs --external mocha --outfile dist-test/suite.js && bun build test/electron/tests.ts --target=node --format=cjs --external vscode --external mocha --outfile dist-test/tests.js",
+    "test:electron": "bun run build:test && node dist-test/runTest.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.15.0",
+    "@types/vscode": "1.101.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.6.0",
+    "mocha": "^11.7.0",
+    "typescript": "^5.9.0"
+  }
+}

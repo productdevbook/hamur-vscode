@@ -1,0 +1,37 @@
+{
+  "Hamur handler": {
+    "prefix": "hhandler",
+    "description": "A server route with defineHandler",
+    "body": [
+      "import { defineHandler } from \"hamur/server\";",
+      "",
+      "export const ${1:getThing} = defineHandler({",
+      "  route: \"/api/${2:thing}\",",
+      "  method: \"${3|GET,POST,PUT,PATCH,DELETE|}\",",
+      "  handler() {",
+      "    $0",
+      "  },",
+      "});"
+    ]
+  },
+  "Hamur page meta": {
+    "prefix": "hmeta",
+    "description": "A page's meta, typed with PageMeta",
+    "body": [
+      "import type { PageMeta } from \"hamur/app\";",
+      "",
+      "export const meta = { ${1:layout: \"default\"} } satisfies PageMeta;"
+    ]
+  },
+  "Hamur load": {
+    "prefix": "hload",
+    "description": "A page's load function in its .load.ts file",
+    "body": [
+      "import type { Load } from \"hamur/app\";",
+      "",
+      "export const load = (async ({ params }) => {",
+      "  $0",
+      "}) satisfies Load;"
+    ]
+  }
+}

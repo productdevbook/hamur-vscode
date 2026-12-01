@@ -12,5 +12,6 @@
     "skipLibCheck": true,
     "isolatedModules": true
   },
-  "include": ["src", "test/electron"]
+  "include": ["src", "test/electron"],
+  "exclude": ["src/**/*.test.ts"]
 }

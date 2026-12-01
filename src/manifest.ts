@@ -104,7 +104,7 @@ export function buildTree(manifest: Manifest): TreeNode[] {
     const parts = page.path.split("/").filter(Boolean);
     let at = root;
     if (parts.length === 0) {
-      const index = at.children.get("") ?? { label: "/", path: "/", children: new Map() };
+      const index: Segment = at.children.get("") ?? { label: "/", path: "/", children: new Map() };
       index.page = page;
       at.children.set("", index);
       continue;

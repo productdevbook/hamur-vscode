@@ -1,7 +1,7 @@
 {
   "name": "hamur-vscode",
   "displayName": "Hamur",
-  "description": "Route tree, Go to Load / Page, snippets, typegen and the dev MCP server for Hamur apps.",
+  "description": "Route tree, Go to Handler / Page, snippets, typegen and the dev MCP server for Hamur apps.",
   "version": "0.1.0",
   "publisher": "hamur",
   "license": "MIT",
@@ -17,7 +17,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "The route tree and Go to Load / Page work. Typegen is off: it runs the hamur binary of the workspace, which loads the config as code."
+      "description": "The route tree and Go to Handler / Page work. Typegen is off: it runs the hamur binary of the workspace, which loads the config as code."
     }
   },
   "contributes": {
@@ -27,12 +27,12 @@
       ]
     },
     "commands": [
-      { "command": "hamur.goToLoadOrPage", "title": "Go to Load / Page", "category": "Hamur" },
+      { "command": "hamur.goToHandlerOrPage", "title": "Go to Handler / Page", "category": "Hamur" },
       { "command": "hamur.openNode", "title": "Open", "category": "Hamur" }
     ],
     "menus": {
       "commandPalette": [
-        { "command": "hamur.goToLoadOrPage", "when": "hamur.active" },
+        { "command": "hamur.goToHandlerOrPage", "when": "hamur.active" },
         { "command": "hamur.openNode", "when": "false" }
       ]
     },

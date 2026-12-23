@@ -23,15 +23,14 @@
       "export const meta = { ${1:layout: \"default\"} } satisfies PageMeta;"
     ]
   },
-  "Hamur load": {
-    "prefix": "hload",
-    "description": "A page's load function in its .load.ts file",
+  "Hamur reads": {
+    "prefix": "hreads",
+    "description": "A page's data: export const reads",
     "body": [
-      "import type { Load } from \"hamur/app\";",
+      "import { read } from \"hamur/app\";",
+      "import { ${1:getThing} } from \"#server\";",
       "",
-      "export const load = (async ({ params }) => {",
-      "  $0",
-      "}) satisfies Load;"
+      "export const reads = { ${2:thing}: read(${1:getThing}$3) };$0"
     ]
   }
 }

@@ -1,13 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { buildTree, findPair, type Manifest, parseManifest, routeNodes } from "./manifest.ts";
+import { buildTree, findTargets, type Manifest, parseManifest, routeNodes } from "./manifest.ts";
+
+const boom = { name: "boom", file: "app/pages/boom.tsx", handler: "pages/boom.ts#loadBoom" };
+const total = { name: "total", file: "app/pages/boom.tsx", handler: "loadTotal" };
 
 const manifest: Manifest = {
   pages: [
-    { name: "index", path: "/", file: "app/pages/index.tsx", middleware: [] },
-    { name: "boom", path: "/boom", file: "app/pages/boom.tsx", loader: "app/pages/boom.load.ts", layout: "default", middleware: ["auth"] },
-    { name: "nested", path: "/nested", file: "app/pages/nested.tsx", middleware: [] },
-    { name: "nested-child", path: "/nested/child", file: "app/pages/nested/child.tsx", middleware: [] },
-    { name: "deep", path: "/a/b/:id", file: "app/pages/a/b/[id].tsx", middleware: [] },
+    { name: "index", path: "/", file: "app/pages/index.tsx", reads: [], middleware: [] },
+    { name: "boom", path: "/boom", file: "app/pages/boom.tsx", reads: [boom, total], layout: "default", middleware: ["auth"] },
+    { name: "nested", path: "/nested", file: "app/pages/nested.tsx", reads: [], middleware: [] },
+    { name: "nested-child", path: "/nested/child", file: "app/pages/nested/child.tsx", reads: [{ ...boom, file: "app/pages/nested/child.tsx" }], middleware: [] },
+    { name: "deep", path: "/a/b/:id", file: "app/pages/a/b/[id].tsx", reads: [], middleware: [] },
   ],
   server: [
     { path: "/api/z", method: "POST", file: "server/api/z.post.ts" },
@@ -19,7 +22,13 @@ describe("parseManifest", () => {
   test("reads version 1 and ignores unknown fields", () => {
     const parsed = parseManifest(JSON.stringify({ version: 1, extra: true, pages: [{ name: "x", path: "/x", file: "a.tsx", future: 1 }], server: [{ path: "/s", method: "GET", file: "s.ts" }] }));
     expect(parsed.ok).toBe(true);
-    if (parsed.ok) expect(parsed.manifest.pages[0]).toEqual({ name: "x", path: "/x", file: "a.tsx", middleware: [] });
+    if (parsed.ok) expect(parsed.manifest.pages[0]).toEqual({ name: "x", path: "/x", file: "a.tsx", reads: [], middleware: [] });
+  });
+
+  test("keeps the reads of a page that name a handler", () => {
+    const page = { name: "boom", path: "/boom", file: "app/pages/boom.tsx", reads: [{ ...boom, level: "boom", start: "click" }, { name: "x" }] };
+    const parsed = parseManifest(JSON.stringify({ version: 1, pages: [page], server: [] }));
+    expect(parsed.ok && parsed.manifest.pages[0]?.reads).toEqual([boom]);
   });
 
   test("an unknown version carries the exact message", () => {
@@ -45,9 +54,10 @@ describe("buildTree", () => {
     expect(nodes.filter((node) => node.kind === "server").map((node) => node.file).sort()).toEqual(manifest.server.map((route) => route.file).sort());
   });
 
-  test("a page lists loader, layout and middleware, then its child segments", () => {
+  test("a page lists reads, layout and middleware, then its child segments", () => {
     const boom = routeNodes(tree).find((node) => node.description === "boom");
-    expect(boom?.children.map((child) => [child.kind, child.description])).toEqual([["loader", "app/pages/boom.load.ts"], ["layout", "default"], ["middleware", "auth"]]);
+    expect(boom?.children.map((child) => [child.kind, child.description])).toEqual([["read", "boom: pages/boom.ts#loadBoom"], ["read", "total: loadTotal"], ["layout", "default"], ["middleware", "auth"]]);
+    expect(boom?.children.map((child) => child.file)).toEqual(["server/pages/boom.ts", undefined, undefined, undefined]);
     const nested = routeNodes(tree).find((node) => node.description === "nested");
     expect(nested?.children.map((child) => child.label)).toEqual(["child"]);
   });
@@ -60,7 +70,7 @@ describe("buildTree", () => {
   });
 
   test("two pages on one path both get a node", () => {
-    const shared = buildTree({ pages: [{ name: "shelf", path: "/shelf", file: "app/pages/shelf.tsx", middleware: [] }, { name: "shelf-index", path: "/shelf", file: "app/pages/shelf/index.tsx", middleware: [] }], server: [] });
+    const shared = buildTree({ pages: [{ name: "shelf", path: "/shelf", file: "app/pages/shelf.tsx", reads: [], middleware: [] }, { name: "shelf-index", path: "/shelf", file: "app/pages/shelf/index.tsx", reads: [], middleware: [] }], server: [] });
     const shelf = shared[0]?.children[0];
     expect(shelf?.kind).toBe("segment");
     expect(shelf?.children.map((node) => node.file)).toEqual(["app/pages/shelf.tsx", "app/pages/shelf/index.tsx"]);
@@ -75,14 +85,19 @@ describe("buildTree", () => {
   });
 });
 
-describe("findPair", () => {
-  test("page to loader and back", () => {
-    expect(findPair(manifest, "app/pages/boom.tsx")).toEqual({ ok: true, file: "app/pages/boom.load.ts" });
-    expect(findPair(manifest, "app/pages/boom.load.ts")).toEqual({ ok: true, file: "app/pages/boom.tsx" });
+describe("findTargets", () => {
+  test("a page to the handler it reads, and the handler to every page that reads it", () => {
+    expect(findTargets(manifest, "app/pages/boom.tsx")).toEqual({ ok: true, targets: [{ label: "pages/boom.ts#loadBoom", file: "server/pages/boom.ts" }] });
+    expect(findTargets(manifest, "server/pages/boom.ts")).toEqual({
+      ok: true,
+      targets: [
+        { label: "app/pages/boom.tsx", file: "app/pages/boom.tsx" },
+        { label: "app/pages/nested/child.tsx", file: "app/pages/nested/child.tsx" },
+      ],
+    });
   });
 
-  test("no pair says so", () => {
-    expect(findPair(manifest, "app/pages/nested.tsx")).toEqual({ ok: false, message: "No load file for app/pages/nested.tsx" });
-    expect(findPair(manifest, "app/pages/x.load.ts")).toEqual({ ok: false, message: "No page for app/pages/x.load.ts" });
+  test("a file without either says so", () => {
+    expect(findTargets(manifest, "app/pages/nested.tsx")).toEqual({ ok: false, message: "No handler and no page to open from app/pages/nested.tsx" });
   });
 });

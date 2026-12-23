@@ -55,17 +55,17 @@ describe("Hamur extension", () => {
     assert.equal(manifest.server.length, 1);
   });
 
-  it("moves between a page and its load file", async () => {
+  it("moves between a page and the handler it reads", async () => {
     await open("app/pages/boom.tsx");
-    await vscode.commands.executeCommand("hamur.goToLoadOrPage");
-    assert.equal(activeFile(), "app/pages/boom.load.ts");
-    await vscode.commands.executeCommand("hamur.goToLoadOrPage");
+    await vscode.commands.executeCommand("hamur.goToHandlerOrPage");
+    assert.equal(activeFile(), "server/pages/boom.ts");
+    await vscode.commands.executeCommand("hamur.goToHandlerOrPage");
     assert.equal(activeFile(), "app/pages/boom.tsx");
   });
 
-  it("stays on the file when there is no pair", async () => {
+  it("stays on the file when it reads nothing", async () => {
     await open("app/pages/bare.tsx");
-    await vscode.commands.executeCommand("hamur.goToLoadOrPage");
+    await vscode.commands.executeCommand("hamur.goToHandlerOrPage");
     assert.equal(activeFile(), "app/pages/bare.tsx");
   });
 

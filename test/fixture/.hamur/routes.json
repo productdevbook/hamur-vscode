@@ -61,12 +61,21 @@
       "name": "boom",
       "path": "/boom",
       "file": "app/pages/boom.tsx",
-      "loader": "app/pages/boom.load.ts",
       "layout": "default",
       "middleware": [
         "analytics",
         "legacy",
         "trap"
+      ],
+      "reads": [
+        {
+          "level": "boom",
+          "name": "boom",
+          "file": "app/pages/boom.tsx",
+          "handler": "pages/boom.ts#loadBoom",
+          "start": "page",
+          "reason": "route middleware of app/middleware/analytics.global.ts runs first"
+        }
       ]
     },
     {
@@ -139,24 +148,50 @@
       "name": "nested",
       "path": "/nested",
       "file": "app/pages/nested.tsx",
-      "loader": "app/pages/nested.load.ts",
       "layout": "default",
       "middleware": [
         "analytics",
         "legacy",
         "trap"
+      ],
+      "reads": [
+        {
+          "level": "nested",
+          "name": "nested",
+          "file": "app/pages/nested.tsx",
+          "handler": "pages/nested.ts#loadNested",
+          "start": "page",
+          "reason": "route middleware of app/middleware/analytics.global.ts runs first"
+        }
       ]
     },
     {
       "name": "nested-child",
       "path": "/nested/child",
       "file": "app/pages/nested/child.tsx",
-      "loader": "app/pages/nested/child.load.ts",
       "layout": "default",
       "middleware": [
         "analytics",
         "legacy",
         "trap"
+      ],
+      "reads": [
+        {
+          "level": "nested",
+          "name": "nested",
+          "file": "app/pages/nested.tsx",
+          "handler": "pages/nested.ts#loadNested",
+          "start": "page",
+          "reason": "route middleware of app/middleware/analytics.global.ts runs first"
+        },
+        {
+          "level": "nested-child",
+          "name": "child",
+          "file": "app/pages/nested/child.tsx",
+          "handler": "pages/nested/child.ts#loadNestedChild",
+          "start": "page",
+          "reason": "route middleware of app/middleware/analytics.global.ts runs first"
+        }
       ]
     },
     {
@@ -185,12 +220,21 @@
       "name": "secret",
       "path": "/secret",
       "file": "app/pages/secret.tsx",
-      "loader": "app/pages/secret.load.ts",
       "layout": "default",
       "middleware": [
         "analytics",
         "legacy",
         "trap"
+      ],
+      "reads": [
+        {
+          "level": "secret",
+          "name": "secret",
+          "file": "app/pages/secret.tsx",
+          "handler": "pages/secret.ts#loadSecret",
+          "start": "page",
+          "reason": "route middleware of app/middleware/analytics.global.ts runs first"
+        }
       ]
     },
     {

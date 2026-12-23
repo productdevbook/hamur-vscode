@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import * as vscode from "vscode";
-import { findPair, type TreeNode } from "./manifest.ts";
+import { findTargets, type TreeNode } from "./manifest.ts";
 import { registerDevMcp } from "./mcp.ts";
 import { openNode, RoutesTree } from "./tree.ts";
 import { Typegen } from "./typegen.ts";
@@ -46,7 +46,7 @@ export function activate(context: vscode.ExtensionContext): HamurExtensionApi | 
     sources.onDidChange(run),
     sources.onDidDelete(run),
     vscode.commands.registerCommand("hamur.openNode", (node: TreeNode) => openNode(root, node)),
-    vscode.commands.registerCommand("hamur.goToLoadOrPage", () => goToLoadOrPage(root, tree)),
+    vscode.commands.registerCommand("hamur.goToHandlerOrPage", () => goToHandlerOrPage(root, tree)),
   );
 
   const mcp = registerDevMcp(root);
@@ -54,10 +54,10 @@ export function activate(context: vscode.ExtensionContext): HamurExtensionApi | 
   return { tree };
 }
 
-async function goToLoadOrPage(root: string, tree: RoutesTree): Promise<void> {
+async function goToHandlerOrPage(root: string, tree: RoutesTree): Promise<void> {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
-    void vscode.window.showInformationMessage("Open a page or load file first");
+    void vscode.window.showInformationMessage("Open a page, a layout or a handler first");
     return;
   }
   if (!tree.manifest) {
@@ -65,12 +65,13 @@ async function goToLoadOrPage(root: string, tree: RoutesTree): Promise<void> {
     return;
   }
   const relative = editor.document.uri.fsPath.slice(root.length + 1).split("\\").join("/");
-  const pair = findPair(tree.manifest, relative);
-  if (!pair.ok) {
-    void vscode.window.showInformationMessage(pair.message);
+  const found = findTargets(tree.manifest, relative);
+  if (!found.ok) {
+    void vscode.window.showInformationMessage(found.message);
     return;
   }
-  await vscode.window.showTextDocument(vscode.Uri.file(join(root, pair.file)));
+  const target = found.targets.length === 1 ? found.targets[0] : await vscode.window.showQuickPick(found.targets, { placeHolder: `Read with ${relative}` });
+  if (target) await vscode.window.showTextDocument(vscode.Uri.file(join(root, target.file)));
 }
 
 export function deactivate(): void {}

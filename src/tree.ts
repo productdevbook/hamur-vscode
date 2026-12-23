@@ -8,7 +8,7 @@ const icons: Record<TreeNode["kind"], string> = {
   segment: "symbol-namespace",
   page: "file",
   server: "server",
-  loader: "database",
+  read: "database",
   layout: "layout",
   middleware: "filter",
 };

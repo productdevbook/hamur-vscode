@@ -8,15 +8,15 @@ A Hamur app that has a `.hamur/routes.json`. `hamur typegen`, `hamur build` and 
 
 ## Features
 
-- **Hamur routes** view in the explorer: pages by path segment, then server routes by path. A node opens its file; a page lists its `loader`, `layout` and `middleware`. The view refreshes when `.hamur/routes.json` changes. A manifest `version` the extension does not know shows `routes.json is version N; update the Hamur extension`.
-- **Go to Load / Page**: from a page file to its `loader`, from a load file to its page. The pair is read from the manifest; the extension holds no naming rule.
+- **Hamur routes** view in the explorer: pages by path segment, then server routes by path. A node opens its file; a page lists its `reads`, `layout` and `middleware`. The view refreshes when `.hamur/routes.json` changes. A manifest `version` the extension does not know shows `routes.json is version N; update the Hamur extension`.
+- **Go to Handler / Page**: from a page or a layout to a handler its `reads` name, from a handler's file to the pages and layouts that read it. With more than one it asks which. The names come from the manifest.
 - **Snippets** for `typescript` and `typescriptreact`:
 
   | Prefix | Inserts |
   |---|---|
   | `hhandler` | `defineHandler` from `hamur/server` |
   | `hmeta` | `export const meta = { … } satisfies PageMeta` with its import |
-  | `hload` | `export const load` with its `Load` import |
+  | `hreads` | `export const reads` with a handler of `#server` |
 
 - **Typegen**: a file created, deleted or saved under `app/pages/`, `app/layouts/` or `server/` runs `<workspace>/node_modules/.bin/hamur typegen`, debounced 500 ms, one run at a time, output in the "Hamur" output channel. It runs nothing while `.hamur/dev.lock` names a live process, in an untrusted workspace, or when the binary is missing (`hamur is not installed in this folder; run your package manager's install`). It never calls `npx` or a global binary.
 - **Dev MCP**: while `hamur dev` runs, its MCP endpoint (the `mcp` field of `.hamur/dev.lock`) is offered to agents in editors with VS Code 1.101 or later. It stores no token.
@@ -25,7 +25,7 @@ A Hamur app that has a `.hamur/routes.json`. `hamur typegen`, `hamur build` and 
 
 | Command | Id |
 |---|---|
-| Hamur: Go to Load / Page | `hamur.goToLoadOrPage` |
+| Hamur: Go to Handler / Page | `hamur.goToHandlerOrPage` |
 
 ## Settings
 
@@ -33,7 +33,7 @@ None.
 
 ## Untrusted workspaces
 
-The route tree and Go to Load / Page work. Typegen does not: the Hamur config is code.
+The route tree and Go to Handler / Page work. Typegen does not: the Hamur config is code.
 
 ## Development
 

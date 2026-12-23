@@ -1,8 +1,15 @@
+/** A read of a page or its layout; `file` declares it, `handler` is `pages/boom.ts#loadBoom` below `server/`, or the name of a function of `app/`. */
+export interface PageRead {
+  name: string;
+  file: string;
+  handler: string;
+}
+
 export interface PageRoute {
   name: string;
   path: string;
   file: string;
-  loader?: string;
+  reads: PageRead[];
   layout?: string;
   middleware: string[];
 }
@@ -44,7 +51,8 @@ export function parseManifest(source: string): ParsedManifest {
       name: typeof entry.name === "string" ? entry.name : entry.path,
       path: entry.path,
       file: entry.file,
-      ...(text(entry.loader) ? { loader: entry.loader } : {}),
+      reads: (Array.isArray(entry.reads) ? entry.reads : []).flatMap((read): PageRead[] =>
+        isRecord(read) && text(read.name) && text(read.file) && text(read.handler) ? [{ name: read.name, file: read.file, handler: read.handler }] : []),
       ...(text(entry.layout) ? { layout: entry.layout } : {}),
       middleware: Array.isArray(entry.middleware) ? entry.middleware.filter(text) : [],
     });
@@ -57,7 +65,7 @@ export function parseManifest(source: string): ParsedManifest {
   return { ok: true, manifest: { pages, server } };
 }
 
-export type NodeKind = "group" | "segment" | "page" | "server" | "loader" | "layout" | "middleware";
+export type NodeKind = "group" | "segment" | "page" | "server" | "read" | "layout" | "middleware";
 
 export interface TreeNode {
   id: string;
@@ -78,10 +86,18 @@ interface Segment {
 
 const byLabel = (a: { label: string }, b: { label: string }): number => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0);
 
+function handlerFile({ handler }: PageRead): string | undefined {
+  const at = handler.indexOf("#");
+  return at === -1 ? undefined : `server/${handler.slice(0, at)}`;
+}
+
 function details(page: PageRoute): TreeNode[] {
   const nodes: TreeNode[] = [];
   const id = `page:${page.name}`;
-  if (page.loader) nodes.push({ id: `${id}:loader`, kind: "loader", label: "loader", description: page.loader, file: page.loader, children: [] });
+  for (const read of page.reads) {
+    const file = handlerFile(read);
+    nodes.push({ id: `${id}:read:${read.file}:${read.name}`, kind: "read", label: "read", description: `${read.name}: ${read.handler}`, ...(file ? { file } : {}), children: [] });
+  }
   if (page.layout) nodes.push({ id: `${id}:layout`, kind: "layout", label: "layout", description: page.layout, lookup: { dir: "app/layouts", name: page.layout }, children: [] });
   for (const name of page.middleware) {
     nodes.push({ id: `${id}:middleware:${name}`, kind: "middleware", label: "middleware", description: name, lookup: { dir: "app/middleware", name }, children: [] });
@@ -145,12 +161,23 @@ export function routeNodes(nodes: TreeNode[]): TreeNode[] {
   return found;
 }
 
-export type Pair = { ok: true; file: string } | { ok: false; message: string };
+export interface Target {
+  label: string;
+  file: string;
+}
 
-export function findPair(manifest: Manifest, file: string): Pair {
-  const page = manifest.pages.find((candidate) => candidate.file === file);
-  if (page) return page.loader ? { ok: true, file: page.loader } : { ok: false, message: `No load file for ${file}` };
-  const owner = manifest.pages.find((candidate) => candidate.loader === file);
-  if (owner) return { ok: true, file: owner.file };
-  return { ok: false, message: `No page for ${file}` };
+export type Targets = { ok: true; targets: Target[] } | { ok: false; message: string };
+
+/** The handlers the reads of a page or a layout name, or the pages and layouts that read a handler of the file. */
+export function findTargets(manifest: Manifest, file: string): Targets {
+  const reads = manifest.pages.flatMap((page) => page.reads);
+  const targets = new Map<string, Target>();
+  for (const read of reads) {
+    const handler = handlerFile(read);
+    if (!handler) continue;
+    if (read.file === file) targets.set(read.handler, { label: read.handler, file: handler });
+    if (handler === file) targets.set(read.file, { label: read.file, file: read.file });
+  }
+  if (targets.size) return { ok: true, targets: [...targets.values()] };
+  return { ok: false, message: `No handler and no page to open from ${file}` };
 }

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - `Hamur: Go to Handler / Page` (`hamur.goToHandlerOrPage`) replaces `Hamur: Go to Load / Page`: Hamur has no load files, a page names its data in `reads`.
 - The snippet `hreads` replaces `hload`.

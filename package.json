@@ -2,7 +2,7 @@
   "name": "hamur-vscode",
   "displayName": "Hamur",
   "description": "Route tree, Go to Handler / Page, snippets, typegen and the dev MCP server for Hamur apps.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "hamur",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/productdevbook/hamur-vscode.git" },
